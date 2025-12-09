@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/white">
+
+    <!-- RecyclerView for listing chats - now takes full screen -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerChatList"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="visible"
+        android:padding="8dp"/>
+
+    <ProgressBar
+        android:id="@+id/progressLoader"
+        android:layout_width="wrap_content"
+        android:indeterminateTint="@color/dark_green"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true" />
+
+    <!-- TextView for empty state -->
+    <TextView
+        android:id="@+id/emptyStateText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:fontFamily="@font/abeezee"
+        android:gravity="center"
+        android:visibility="gone"
+        android:text="No Conversation available"
+        android:textSize="22sp"
+        android:textColor="@color/black"/>
+
+    <!-- Extended FAB for "Start Chat" - positioned absolutely -->
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/AddChatIcon"
+        android:layout_width="165dp"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentRight="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginEnd="16dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginBottom="155dp"
+        android:text="Start Chat"
+        android:contentDescription="Add new chat"
+        app:icon="@drawable/outline_chat_add_on_24"
+        android:backgroundTint="@color/std_green"
+        app:iconSize="24dp"
+        android:textStyle="bold"
+        android:fontFamily="@font/abeezee"
+        android:textColor="@android:color/black"
+        android:elevation="6dp" />
+
+    <!-- Extended FAB for "Create User" - positioned below Start Chat -->
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/CreateUserIcon"
+        android:layout_width="165dp"
+        android:textStyle="bold"
+        android:fontFamily="@font/abeezee"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentRight="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginEnd="16dp"
+        android:layout_marginRight="16dp"
+        android:layout_marginBottom="91dp"
+        android:text="Create User"
+        android:contentDescription="Create new user"
+        app:icon="@drawable/create_user_icon"
+        android:backgroundTint="@color/std_green"
+        app:iconSize="24dp"
+        android:textColor="@android:color/black"
+        android:elevation="6dp" />
+
+</RelativeLayout>

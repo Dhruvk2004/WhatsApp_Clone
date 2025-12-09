@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="widget_green">#25d366</color>
+    <color name="std_green">#dcf8c6</color>
+    <color name="red">#dc3545</color>
+
+    <color name="light_red">#FFEBEE</color>
+    <color name="mid_green">#128c7e</color>
+    <color name="dark_green">#075e54</color>
+    <color name="grey">#ece5dd</color>
+    <color name="dark_grey">#a9a9a9</color>
+    <color name="error_red">#F44336</color>
+    <color name="error_red_dark">#D32F2F</color>
+    <color name="action_message_bg_color">#F5F5F5</color>
+    <color name="action_message_border_color">#E0E0E0</color>
+    <color name="text_primary">#1F2937</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="text_hint">#9CA3AF</color>
+    <color name="primary_blue">#075e54</color>
+
+    <color name="notification_title_color">#DE000000</color>
+    <color name="notification_content_color">#99000000</color>
+    <color name="notification_subtitle_color">#61000000</color>
+    <color name="notification_accent_color">#2196F3</color>
+
+    <color name="blue_400">#25d366</color>
+    <color name="gray_200">#CCCCCC</color>
+    <color name="gray_300">#B3B3B3</color>
+    <color name="dark_bg">#121212</color>
+    <color name="dark_surface_variant">#1E1E1E</color>
+</resources>

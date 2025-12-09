@@ -1,0 +1,7 @@
+<resources>
+    <dimen name="reaction_bubble_padding">40dp</dimen>
+    <dimen name="avatar_icon_size">48dp</dimen>
+</resources>
+
+
+

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Call Page</title>
+    <script>
+        window.acceptCall = function(sessionId) {
+            document.getElementById('status').innerText = "Accepted call: " + sessionId;
+            alert("Accept call: " + sessionId);
+        }
+
+        window.rejectCall = function(sessionId) {
+            document.getElementById('status').innerText = "Rejected call: " + sessionId;
+            alert("Reject call: " + sessionId);
+        }
+    </script>
+</head>
+<body>
+<h1>Call Page (Test)</h1>
+<p id="status">Waiting...</p>
+<p>This is a placeholder page to test WebView call actions.</p>
+</body>
+</html>

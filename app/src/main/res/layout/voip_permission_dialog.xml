@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/alert_bg"
+    android:padding="24dp"
+    android:layout_margin="16dp">
+
+    <!-- Icon Container -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:layout_marginBottom="16dp">
+
+        <ImageView
+            android:id="@+id/iv_dialog_icon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:src="@drawable/call_icon"
+            android:contentDescription="Phone icon"
+            app:tint="@color/dark_green" />
+
+    </LinearLayout>
+
+    <!-- Title -->
+    <TextView
+        android:id="@+id/tv_dialog_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Enable Calling Feature"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="?android:attr/textColorPrimary"
+        android:gravity="center"
+        android:layout_marginBottom="16dp"
+        android:fontFamily="@font/abeezee" />
+
+    <!-- Message -->
+    <TextView
+        android:id="@+id/tv_dialog_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="To receive calls, please enable our application as a calling account."
+        android:textSize="16sp"
+        android:fontFamily="@font/abeezee"
+        android:textColor="?android:attr/textColorSecondary"
+        android:gravity="center"
+        android:layout_marginBottom="24dp"
+        android:lineSpacingExtra="4dp" />
+
+    <!-- Button Container -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <!-- Cancel Button -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_cancel"
+            android:background="@drawable/cancel_btn_bg"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Cancel"
+            android:fontFamily="@font/abeezee"
+            android:textStyle="bold"
+            android:textColor="@color/black"
+            android:layout_marginEnd="12dp"
+            android:minWidth="88dp"
+            android:textAllCaps="false" />
+
+        <!-- Go to Settings Button -->
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btn_go_to_settings"
+            android:layout_width="150dp"
+            android:layout_height="wrap_content"
+            android:text="Go to Settings"
+            android:textStyle="bold"
+            android:fontFamily="@font/abeezee"
+            android:background="@drawable/done_button_bg"
+            android:textColor="?attr/colorOnPrimary"
+            android:minWidth="88dp"
+            android:textAllCaps="false" />
+
+    </LinearLayout>
+
+</LinearLayout>

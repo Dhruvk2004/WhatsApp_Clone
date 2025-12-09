@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">SDK_Clone</string>
+    <string name="cometchat_android_telecom_package">com.android.server.telecom</string>
+    <string name="cometchat_android_telecom_package_class">com.android.server.telecom.settings.EnableAccountPreferenceActivity</string>
+    <string name="video_call">Video Call</string>
+    <string name="voice_call">Voice Call</string>
+
+</resources>

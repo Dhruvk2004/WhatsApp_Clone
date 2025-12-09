@@ -1,0 +1,492 @@
+package com.example.whatsapp_sdk_clone.adapters
+
+import android.annotation.SuppressLint
+import android.app.AlertDialog
+import android.content.*
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.net.Uri
+import android.util.Log
+import android.view.*
+import android.widget.*
+import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
+import com.bumptech.glide.request.RequestOptions
+import com.cometchat.chat.constants.CometChatConstants
+import com.cometchat.chat.core.CometChat
+import com.cometchat.chat.exceptions.CometChatException
+import com.example.whatsapp_sdk_clone.R
+import com.example.whatsapp_sdk_clone.data.model.ChatItem
+import com.example.whatsapp_sdk_clone.data.interfaces.MessageActionListener
+import com.example.whatsapp_sdk_clone.utils.AppConstants
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+import com.squareup.picasso.Picasso
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.*
+
+
+class ChatAdapter(private val context: Context,
+                  private val otheruserid: String,
+                  private var messageList: List<ChatItem>,
+                  private val listener: MessageActionListener) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        val inflater = LayoutInflater.from(parent.context)
+        return if (viewType == VIEW_TYPE_SENT) {
+            SentMessageViewHolder(inflater.inflate(R.layout.message_sent, parent, false))
+        } else {
+            ReceivedMessageViewHolder(inflater.inflate(R.layout.message_received, parent, false))
+        }
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
+        val message = messageList[position]
+
+        if (holder is SentMessageViewHolder) {
+            holder.bind(message)
+        }
+
+        else if (holder is ReceivedMessageViewHolder) {
+            holder.bind(message)
+        }
+
+        // Add modest margins if you want spacing from edges
+        val layoutParams = holder.itemView.layoutParams as ViewGroup.MarginLayoutParams
+        layoutParams.marginStart = 40
+        layoutParams.marginEnd = 40
+        holder.itemView.layoutParams = layoutParams
+
+        holder.itemView.setOnLongClickListener {
+            if (
+                message.isDeleted ||
+                (message.text in listOf(AppConstants.MESSAGE_DELETED, AppConstants.MEDIA_DELETED))
+            ) {
+                return@setOnLongClickListener false
+            }
+            showMessageOptionsBottomSheet(message)
+            true
+        }
+    }
+
+    @SuppressLint("MissingInflatedId")
+    private fun showMessageOptionsBottomSheet(message: ChatItem) {
+        val isSentByUser = message.isSentByUser
+        val bottomSheet = BottomSheetDialog(context)
+        val view = LayoutInflater.from(context).inflate(R.layout.message_options_bottom_sheet, null)
+        bottomSheet.setContentView(view)
+
+        // Reactions
+        view.findViewById<TextView>(R.id.reactionHeart).setOnClickListener {
+            listener.onReactMessage(message.messageId, AppConstants.LOVE)
+            bottomSheet.dismiss()
+        }
+        view.findViewById<TextView>(R.id.reactionLaugh).setOnClickListener {
+            listener.onReactMessage(message.messageId, AppConstants.LAUGH)
+            bottomSheet.dismiss()
+        }
+        view.findViewById<TextView>(R.id.reactionThumbsUp).setOnClickListener {
+            listener.onReactMessage(message.messageId, AppConstants.THUMBS_UP)
+            bottomSheet.dismiss()
+        }
+        view.findViewById<TextView>(R.id.reactionSurprised).setOnClickListener {
+            listener.onReactMessage(message.messageId, AppConstants.SHOCK)
+            bottomSheet.dismiss()
+        }
+        view.findViewById<TextView>(R.id.reactionSad).setOnClickListener {
+            listener.onReactMessage(message.messageId, AppConstants.CRY)
+            bottomSheet.dismiss()
+        }
+        view.findViewById<TextView>(R.id.reactionThumbsDown).setOnClickListener {
+            listener.onReactMessage(message.messageId, AppConstants.THUMBS_DOWN)
+            bottomSheet.dismiss()
+        }
+
+        // Menu Items
+        view.findViewById<View>(R.id.actionReply).setOnClickListener {
+            listener.onReplyMessage(message)
+            bottomSheet.dismiss()
+        }
+
+        view.findViewById<View>(R.id.actionCopy)?.setOnClickListener {
+            listener.onCopyMessage(message.text)
+            bottomSheet.dismiss()
+        }
+
+        if (!isSentByUser) {
+            view.findViewById<View>(R.id.actionReport)?.apply {
+                visibility = View.VISIBLE
+                setOnClickListener {
+                    val dialogView = LayoutInflater.from(it.context).inflate(R.layout.report_reason_dialog, null)
+
+                    val textInputLayout = dialogView.findViewById<TextInputLayout>(R.id.text_input_layout)
+                    val etReason = dialogView.findViewById<TextInputEditText>(R.id.et_report_reason)
+                    val btnCancel = dialogView.findViewById<Button>(R.id.btn_cancel)
+                    val btnSubmit = dialogView.findViewById<Button>(R.id.btn_submit)
+
+                    val dialog = AlertDialog.Builder(it.context, com.cometchat.chat.R.style.ThemeOverlay_MaterialComponents_MaterialAlertDialog)
+                        .setView(dialogView)
+                        .setCancelable(false)
+                        .create()
+
+                    btnCancel.setOnClickListener {
+                        dialog.dismiss()
+                    }
+
+                    btnSubmit.setOnClickListener {
+                        val reason = etReason.text?.toString()?.trim()
+
+                        if (reason.isNullOrEmpty()) {
+                            textInputLayout.error = AppConstants.REASON
+                            etReason.requestFocus()
+                        } else {
+                            textInputLayout.error = null // clear error if valid
+
+                            val body = JSONObject()
+
+                            body.put(AppConstants.MSG_ID, message.messageId)
+                            body.put(AppConstants.REASON_VALUE, etReason.text.toString())
+
+                            CometChat.callExtension(
+                                "report-message", "POST", "/v1/report", body,
+                                object : CometChat.CallbackListener<JSONObject?>() {
+                                    override fun onSuccess(jsonObject: JSONObject?) {
+                                        Toast.makeText(context, AppConstants.REPORT_TOAST, Toast.LENGTH_SHORT).show()
+                                        dialog.dismiss()
+                                    }
+
+                                    override fun onError(e: CometChatException?) {
+                                        Log.d("ReportMessage", "Error: ${e?.code}, ${e?.message}")
+                                        Toast.makeText(context, "{${e.toString()}}", Toast.LENGTH_SHORT).show()
+                                        dialog.dismiss()
+                                    }
+                                })
+
+                        }
+                    }
+
+                    dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+
+                    dialog.show()
+                }
+            }
+        }
+        else{
+            view.findViewById<View>(R.id.actionReport)?.visibility = View.GONE
+        }
+
+        // Only for sent messages:
+        if (isSentByUser) {
+            view.findViewById<View>(R.id.actionEdit).apply {
+                visibility = View.VISIBLE
+                setOnClickListener {
+                    listener.onEditMessage(message)
+                    bottomSheet.dismiss()
+                }
+            }
+
+            view.findViewById<View>(R.id.actionDelete).apply {
+                visibility = View.VISIBLE
+                setOnClickListener {
+                    listener.onDeleteMessage(message.messageId)
+                    bottomSheet.dismiss()
+                }
+            }
+
+            view.findViewById<View>(R.id.actionInfo).apply {
+                visibility = View.VISIBLE
+                setOnClickListener {
+                    bottomSheet.dismiss()
+                    showMessageInfoBottomSheet(message)
+                }
+            }
+        } else {
+            view.findViewById<View>(R.id.actionEdit).visibility = View.GONE
+            view.findViewById<View>(R.id.actionDelete).visibility = View.GONE
+            view.findViewById<View>(R.id.actionInfo).visibility = View.GONE
+        }
+
+        bottomSheet.show()
+    }
+
+    private fun showMessageInfoBottomSheet(message: ChatItem) {
+        val bottomSheet = BottomSheetDialog(context)
+        val view = LayoutInflater.from(context).inflate(R.layout.bottom_sheet_info, null)
+        bottomSheet.setContentView(view)
+
+        val deliveredTextView = view.findViewById<TextView>(R.id.deliveredAtValue)
+        val readTextView = view.findViewById<TextView>(R.id.readAtValue)
+
+        deliveredTextView.text = message.deliveredAt?.let { formatTimestamp(it) } ?: AppConstants.NOT_DELIVERED
+        readTextView.text = message.readAt?.let { formatTimestamp(it) } ?: AppConstants.NOT_READ
+
+        bottomSheet.show()
+    }
+
+    fun formatTimestamp(timestamp: Long): String {
+        val date = Date(timestamp * 1000) // convert seconds to milliseconds
+        val sdf = SimpleDateFormat(AppConstants.DEFAULT_DATE_TIME, Locale.getDefault())
+        return sdf.format(date)
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return if (messageList[position].isSentByUser) VIEW_TYPE_SENT else VIEW_TYPE_RECEIVED
+    }
+
+    override fun getItemCount(): Int = messageList.size
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun updateMessages(newMessages: List<ChatItem>) {
+        Log.d("AdapterUpdate", "Adapter notified with ${newMessages.size} messages")
+        newMessages.forEach {
+            Log.d("AdapterUpdate", "Msg ID: ${it.messageId}, Reactions: ${it.reactions}")
+        }
+        messageList = newMessages
+        notifyDataSetChanged()
+    }
+
+    inner class SentMessageViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+
+        val textMessage: TextView = itemView.findViewById(R.id.textMessage)
+        val imageViewMessage: ImageView = itemView.findViewById(R.id.imageViewMessage)
+        val videoViewMessage: ImageView = itemView.findViewById(R.id.videoViewMessage)
+        val reactionContainer: LinearLayout = itemView.findViewById(R.id.reactionContainer)
+        val reactionText: TextView = itemView.findViewById(R.id.reactionText)
+        val statusIcon: ImageView = itemView.findViewById(R.id.messageStatusIcon)
+        val msgTime: TextView = itemView.findViewById(R.id.timeTextView)
+        val file_icon: ImageView = itemView.findViewById(R.id.file_icon)
+        val edited_tag: TextView = itemView.findViewById(R.id.edited_tag)
+
+        fun bind(message: ChatItem) {
+
+            val isDeleted = message.messageType?.startsWith(AppConstants.DELETED) == true
+            if (isDeleted) {
+                // Reset views
+                textMessage.visibility = View.VISIBLE
+                textMessage.text = message.text
+
+                imageViewMessage.visibility = View.GONE
+                videoViewMessage.visibility = View.GONE
+                file_icon.visibility = View.GONE
+                reactionContainer.visibility = View.GONE
+                edited_tag.visibility = View.GONE
+                statusIcon.visibility = View.GONE
+                return
+            }
+
+            // Handle reactions
+            if (message.reactions.isNotEmpty()) {
+                reactionContainer.visibility = View.VISIBLE
+                reactionText.text = message.reactions.joinToString(" ")
+                reactionText.setOnClickListener {
+                    val userReaction = message.reactions.firstOrNull()
+                    if (userReaction != null) {
+                        listener.onRemoveReaction(message.messageId, userReaction)
+                    }
+                }
+            } else {
+                reactionContainer.visibility = View.GONE
+                reactionText.setOnClickListener(null)
+            }
+
+            // Reset all views
+            textMessage.visibility = View.GONE
+            imageViewMessage.visibility = View.GONE
+            videoViewMessage.visibility = View.GONE
+            statusIcon.visibility = View.GONE
+
+            msgTime.text = message.sentAt?.let { formatTimestamp(it) } ?: AppConstants.UNKNOWN
+            when (message.messageType) {
+                CometChatConstants.MESSAGE_TYPE_IMAGE -> {
+                    edited_tag.visibility = View.GONE
+                    file_icon.visibility = View.GONE
+                    imageViewMessage.visibility = View.VISIBLE
+                    Picasso.get()
+                        .load(message.mediaUrl)
+                        .error(R.drawable.call_icon)
+                        .into(imageViewMessage)
+                }
+                CometChatConstants.MESSAGE_TYPE_VIDEO -> {
+                    edited_tag.visibility = View.GONE
+                    videoViewMessage.visibility = View.VISIBLE
+                    textMessage.visibility = View.GONE
+                    imageViewMessage.visibility = View.GONE
+
+                    Glide.with(itemView.context)
+                        .asBitmap()
+                        .load(message.mediaUrl) // The video URL
+                        .apply(RequestOptions().frame(1000000)) // Frame at 1 sec
+                        .placeholder(R.drawable.video)
+                        .error(R.drawable.video)
+                        .into(videoViewMessage)
+                }
+                CometChatConstants.MESSAGE_TYPE_FILE -> {
+                    edited_tag.visibility = View.GONE
+                    file_icon.visibility = View.VISIBLE
+                    textMessage.visibility = View.VISIBLE
+                    textMessage.text = "${message.text}"
+                }
+                CometChatConstants.MESSAGE_TYPE_AUDIO -> {
+                    edited_tag.visibility = View.GONE
+                    file_icon.visibility = View.VISIBLE
+                    textMessage.visibility = View.VISIBLE
+                    textMessage.text = "${message.text}"
+                }
+                else -> {
+                    edited_tag.visibility = View.GONE
+                    file_icon.visibility = View.GONE
+                    textMessage.visibility = View.VISIBLE
+                    textMessage.text = message.text
+
+                }
+            }
+
+            if (message.edited_at != null && message.edited_at != 0L) {
+                edited_tag.visibility = View.VISIBLE
+            } else {
+                edited_tag.visibility = View.GONE
+            }
+
+            videoViewMessage.setOnClickListener {
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(Uri.parse(message.mediaUrl), "video/*")
+                    flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                }
+                context.startActivity(intent)
+            }
+
+            if (message.isSentByUser) {
+                Log.d("Delivery_Status_Debug", "MessageId: ${message.messageId} | Status: ${message.deliveryStatus}")
+                statusIcon.visibility = View.VISIBLE
+                when (message.deliveryStatus) {
+                    AppConstants.READ -> statusIcon.setImageResource(R.drawable.read_icon)
+                    AppConstants.DELIVERED -> statusIcon.setImageResource(R.drawable.delivered_icon)
+                    else -> statusIcon.setImageResource(R.drawable.sent_icon)
+                }
+            } else {
+                statusIcon.visibility = View.GONE
+            }
+        }
+    }
+
+    inner class ReceivedMessageViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val textMessage: TextView = itemView.findViewById(R.id.textMessage)
+        val imageViewMessage: ImageView = itemView.findViewById(R.id.imageViewMessage)
+        val videoViewMessage: ImageView = itemView.findViewById(R.id.videoViewMessage)
+        val reactionContainer: LinearLayout = itemView.findViewById(R.id.reactionContainer)
+        val reactionText: TextView = itemView.findViewById(R.id.reactionText)
+        val msgTime: TextView = itemView.findViewById(R.id.timeTextView)
+        val file_icon: ImageView = itemView.findViewById(R.id.file_icon)
+        val edited_tag: TextView = itemView.findViewById(R.id.edited_tag)
+
+        fun bind(message: ChatItem) {
+
+            val isDeleted = message.isDeleted == true
+            if (isDeleted) {
+
+                textMessage.visibility = View.VISIBLE
+                textMessage.text = message.text
+
+                imageViewMessage.visibility = View.GONE
+                videoViewMessage.visibility = View.GONE
+                file_icon.visibility = View.GONE
+                reactionContainer.visibility = View.GONE
+                edited_tag.visibility = View.GONE
+
+                return
+            }
+
+            if (message.reactions.isNotEmpty()) {
+                reactionContainer.visibility = View.VISIBLE
+                reactionText.text = message.reactions.joinToString(" ")
+                // Add click listener for reaction removal (user's own reaction)
+                reactionText.setOnClickListener {
+                    val userReaction = message.reactions.firstOrNull() // Simplified
+                    if (userReaction != null) {
+                        listener.onRemoveReaction(message.messageId, userReaction)
+                    }
+                }
+            } else {
+                reactionContainer.visibility = View.GONE
+                reactionText.setOnClickListener(null)
+            }
+
+            // Reset all views
+            textMessage.visibility = View.GONE
+            imageViewMessage.visibility = View.GONE
+            videoViewMessage.visibility = View.GONE
+
+            msgTime.text = message.sentAt?.let { formatTimestamp(it) } ?: AppConstants.UNKNOWN
+            // Show correct message type
+            when (message.messageType) {
+                CometChatConstants.MESSAGE_TYPE_IMAGE -> {
+                    edited_tag.visibility = View.GONE
+                    file_icon.visibility = View.GONE
+                    imageViewMessage.visibility = View.VISIBLE
+                    Picasso.get()
+                        .load(message.mediaUrl)
+                        .error(R.drawable.call_icon)
+                        .into(imageViewMessage)
+                }
+                CometChatConstants.MESSAGE_TYPE_VIDEO -> {
+                    edited_tag.visibility = View.GONE
+                    videoViewMessage.visibility = View.VISIBLE
+                    textMessage.visibility = View.GONE
+                    imageViewMessage.visibility = View.GONE
+
+                    Glide.with(itemView.context)
+                        .asBitmap()
+                        .load(message.mediaUrl) // The video URL
+                        .apply(RequestOptions().frame(1000000)) // Frame at 1 sec
+                        .placeholder(R.drawable.video)
+                        .error(R.drawable.video)
+                        .into(videoViewMessage)
+                }
+                CometChatConstants.MESSAGE_TYPE_FILE -> {
+                    edited_tag.visibility = View.GONE
+                    file_icon.visibility = View.VISIBLE
+                    textMessage.visibility = View.VISIBLE
+                    textMessage.text = "${message.text}"
+                }
+                CometChatConstants.MESSAGE_TYPE_AUDIO -> {
+                    edited_tag.visibility = View.GONE
+                    file_icon.visibility = View.VISIBLE
+                    textMessage.visibility = View.VISIBLE
+                    textMessage.text = "${message.text}"
+                }
+                else -> {
+                    edited_tag.visibility = View.GONE
+                    file_icon.visibility = View.GONE
+                    textMessage.visibility = View.VISIBLE
+                    textMessage.text = message.text
+                }
+            }
+
+            if (message.edited_at != null && message.edited_at != 0L) {
+                edited_tag.visibility = View.VISIBLE
+            } else {
+                edited_tag.visibility = View.GONE
+            }
+
+            videoViewMessage.setOnClickListener {
+                val intent = Intent(Intent.ACTION_VIEW).apply {
+                    setDataAndType(Uri.parse(message.mediaUrl), "video/*")
+                    flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                }
+                context.startActivity(intent)
+            }
+        }
+    }
+
+    fun getFirstMessageId(): Long? {
+        return messageList.firstOrNull()?.messageId
+    }
+
+    companion object {
+        private const val VIEW_TYPE_SENT = 1
+        private const val VIEW_TYPE_RECEIVED = 2
+    }
+
+}

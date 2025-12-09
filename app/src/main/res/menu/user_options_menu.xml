@@ -1,0 +1,10 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/action_mute"
+        android:title="Mute" />
+    <item android:id="@+id/action_unmute"
+        android:title="Unmute" />
+    <item android:id="@+id/action_pin"
+        android:title="Pin" />
+    <item android:id="@+id/action_delete"
+        android:title="Delete" />
+</menu>

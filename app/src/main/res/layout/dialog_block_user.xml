@@ -1,0 +1,47 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:padding="20dp"
+    android:orientation="vertical"
+    android:background="@drawable/dialog_bg"
+    android:layout_width="match_parent"
+    android:layout_margin="16dp"
+    android:elevation="8dp"
+    android:layout_height="wrap_content">
+
+    <TextView
+        android:id="@+id/text_prompt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Do you want to block this user ?"
+        android:fontFamily="@font/abeezee"
+        android:textStyle="bold"
+        android:textSize="20sp"
+        android:paddingBottom="16dp" />
+
+    <LinearLayout
+        android:orientation="horizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="end">
+
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/button_cancel"
+            android:text="Cancel"
+            android:textAllCaps="false"
+            android:layout_width="100dp"
+            android:layout_height="45dp"
+            android:background="@drawable/cancel_btn_bg"
+            android:textColor="@android:color/black" />
+
+        <Button
+            android:id="@+id/button_confirm"
+            android:text="Confirm"
+            android:backgroundTint="@color/widget_green"
+            android:textColor="@color/black"
+            android:fontFamily="@font/abeezee"
+            android:textSize="15dp"
+            android:textStyle="bold"
+            android:layout_width="110dp"
+            android:layout_height="50dp"
+            android:layout_marginStart="8dp" />
+    </LinearLayout>
+</LinearLayout>

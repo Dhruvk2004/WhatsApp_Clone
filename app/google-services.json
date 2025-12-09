@@ -1,0 +1,86 @@
+{
+  "project_info": {
+    "project_number": "87029636119",
+    "project_id": "whatsappclone-4c039",
+    "storage_bucket": "whatsappclone-4c039.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:87029636119:android:6f60750882bca2c87b9052",
+        "android_client_info": {
+          "package_name": "com.cometchat.pushnotificationsample"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBf9FOfySz7LXWRD9q3BN6xXuhPIqSN908"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:87029636119:android:d65d64d01b5659a07b9052",
+        "android_client_info": {
+          "package_name": "com.cometchat.sampleapp.java.fcm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBf9FOfySz7LXWRD9q3BN6xXuhPIqSN908"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:87029636119:android:15fc4439cb54670a7b9052",
+        "android_client_info": {
+          "package_name": "com.cometchat.sampleapp.kotlin.fcm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBf9FOfySz7LXWRD9q3BN6xXuhPIqSN908"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:87029636119:android:0de61f936de6c1407b9052",
+        "android_client_info": {
+          "package_name": "com.example.whatsapp_sdk_clone"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBf9FOfySz7LXWRD9q3BN6xXuhPIqSN908"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
