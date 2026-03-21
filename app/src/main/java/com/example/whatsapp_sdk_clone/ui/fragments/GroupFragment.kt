@@ -341,10 +341,12 @@ class GroupFragment : Fragment() {
             .setLimit(50)
             .joinedOnly(true)
             .build()
+        
 
         joinedRequest.fetchNext(object : CometChat.CallbackListener<List<Group>>() {
             override fun onSuccess(joinedGroups: List<Group>) {
-                joinedGroupGuids.addAll(joinedGroups.map { it.guid })
+                val sorted_joined = joinedGroups.sortedBy { it.name?.lowercase() }
+                joinedGroupGuids.addAll(sorted_joined.map { it.guid })
 
                 // Now fetch all public/available groups
                 val allRequest = GroupsRequest.GroupsRequestBuilder()

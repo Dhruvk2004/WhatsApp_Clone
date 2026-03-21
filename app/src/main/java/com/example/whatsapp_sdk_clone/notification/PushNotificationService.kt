@@ -54,8 +54,6 @@ class PushNotificationService : FirebaseMessagingService() {
         Log.d("PushService1", "Message Received: ${remoteMessage.data}")
         
         if (remoteMessage.data.isNotEmpty()) {
-
-
             try {
                 when (remoteMessage.data.get("type")) {
                     "chat" -> {

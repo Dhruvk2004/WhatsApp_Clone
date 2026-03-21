@@ -2,8 +2,9 @@
 
     <style name="Base.Theme.ChatApplication" parent="Theme.Material3.Dark.NoActionBar">
 
-        <!-- Main palette -->
-        <item name="colorPrimary">@color/blue_400</item>
+        <!-- Main palette - WhatsApp Green instead of blue/purple -->
+        <item name="colorPrimary">@color/whatsapp_green</item>
+        <item name="colorSecondary">@color/whatsapp_teal</item>
         <item name="colorOnPrimary">@color/white</item>
 
         <!-- Core dark surfaces -->
@@ -16,7 +17,7 @@
         <item name="android:colorBackground">@color/dark_bg</item>
 
         <item name="android:textColorHint">?attr/colorOnSurfaceVariant</item>
-        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColor">@color/white</item>
 
         <!-- Toolbar & nav bar -->
         <item name="android:statusBarColor">@color/dark_bg</item>
@@ -24,9 +25,9 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar" tools:ignore="NewApi">false</item>
 
-        <!-- Global tints -->
+        <!-- Global tints - WhatsApp Green for activation -->
         <item name="android:colorControlNormal">@color/gray_300</item>
-        <item name="android:colorControlActivated">@color/blue_400</item>
+        <item name="android:colorControlActivated">@color/whatsapp_green</item>
         <item name="android:textColorPrimary">@color/white</item>
         <item name="android:textColorSecondary">@color/gray_200</item>
 
@@ -45,12 +46,12 @@
         <item name="android:textColor">@color/white</item>
     </style>
 
-    <!-- EditText & TextInputLayout -->
+    <!-- EditText & TextInputLayout - WhatsApp Green stroke -->
     <style name="DarkTextInputStyle" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundColor">@color/dark_surface_variant</item>
         <item name="android:textColor">@color/white</item>
         <item name="hintTextColor">@color/gray_300</item>
-        <item name="boxStrokeColor">@color/blue_400</item>
+        <item name="boxStrokeColor">@color/whatsapp_green</item>
         <item name="startIconTint">@color/gray_300</item>
         <item name="endIconTint">@color/gray_300</item>
     </style>

@@ -8,21 +8,6 @@ object AppConstants {
     const val AUTH_KEY = "870f5667c6b7d25f726fd04091e1c04820010237"
     const val API_KEY = "32e7d4627b9a239365cb559a0c23b07f845c0002"
 
-    //Srishu's IN App Credentials
-    /*const val APP_ID = "27153765695d4ed3"
-    const val REGION = "in"
-    const val AUTH_KEY = "34bd5ed076ab5a7aba096ccbffb98d0dcaafebe3"*/
-
-    //Srishu's EU App Credentials
-    /*const val APP_ID = "278008f10e23f502"
-    const val REGION = "eu"
-    const val AUTH_KEY = "796864ef96d9c643af441ade7a7007e3d04eaf8a"*/
-
-    //Srishu's US App Credentials
-    /*const val APP_ID = "281200d6b66c1cca"
-    const val REGION = "us"
-    const val AUTH_KEY = "907a639846b14fa1e74edf12964588ab7e58ad35"*/
-
     //LISTENER ID
     const val CALL_RECEIVER_LISTENER = "CALL_RECEIVER_LISTENER"
     const val MESSAGE_RECEIVER_LISTENER = "MESSAGE_RECEIVER_LISTENER"

@@ -32,7 +32,6 @@ import com.example.whatsapp_sdk_clone.ui.activities.ChatActivity
 import com.example.whatsapp_sdk_clone.ui.activities.CreateUserActivity
 import com.example.whatsapp_sdk_clone.adapters.UsersAdapter
 import com.example.whatsapp_sdk_clone.data.model.UserItem
-import com.example.whatsapp_sdk_clone.data.repository.UserRepository
 import com.example.whatsapp_sdk_clone.databinding.FragmentUserBinding
 import com.example.whatsapp_sdk_clone.utils.AppConstants
 
@@ -68,35 +67,15 @@ class UserFragment : Fragment() {
         }
 
         binding.CreateUserIcon.setOnClickListener {
-
-            connectMultipleAttempts(10)
-            /*val intent = Intent(requireContext(), CreateUserActivity::class.java)
-            startActivity(intent)*/
+            val intent = Intent(requireContext(), CreateUserActivity::class.java)
+            startActivity(intent)
         }
 
         chatLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 val userId = result.data?.getStringExtra(AppConstants.CHAT_WITH_USER)
-                Log.d("UserFragment", "Returned from chat with: $userId")
-
                 fetchConversations()
             }
-        }
-    }
-
-    private fun connectMultipleAttempts(attempts: Int = 10) {
-        for (i in 1..attempts) {
-            Log.d("ConnectTest", "Connect attempt ---> $i")
-
-            CometChat.connect(object : CometChat.CallbackListener<String?>(){
-            override fun onSuccess(p0: String?) {
-                Log.d("CometChat_Connection", "Connection successful: $p0")
-            }
-
-            override fun onError(p0: CometChatException?) {
-                Log.d("CometChat_Connection", "Connection failed: ${p0?.message}")
-            }
-           })
         }
     }
 
@@ -127,15 +106,12 @@ class UserFragment : Fragment() {
     }
 
     private fun showUserOptions(anchor: View, user: UserItem) {
-        // First check if the user is muted
         CometChatNotifications.getMutedConversations(object : CometChat.CallbackListener<List<MutedConversation>>() {
             override fun onSuccess(mutedList: List<MutedConversation>) {
                 val isMuted = mutedList.any { it.id == user.uid }
 
                 val popup = PopupMenu(requireContext(), anchor)
                 popup.menuInflater.inflate(R.menu.user_options_menu, popup.menu)
-
-                // Toggle mute/unmute visibility based on mute state
                 popup.menu.findItem(R.id.action_mute).isVisible = !isMuted
                 popup.menu.findItem(R.id.action_unmute).isVisible = isMuted
 
@@ -146,7 +122,7 @@ class UserFragment : Fragment() {
                             true
                         }
                         R.id.action_unmute -> {
-                            unmuteUser(user.uid.toString())
+                            unMuteUser(user.uid.toString())
                             true
                         }
                         R.id.action_pin -> {
@@ -187,13 +163,13 @@ class UserFragment : Fragment() {
         })
     }
 
-    private fun unmuteUser(uid: String) {
-        val unmute = UnmutedConversation().apply {
+    private fun unMuteUser(uid: String) {
+        val unMute = UnmutedConversation().apply {
             id = uid
             type = MutedConversationType.ONE_ON_ONE
         }
 
-        CometChatNotifications.unmuteConversations(listOf(unmute), object : CometChat.CallbackListener<String>() {
+        CometChatNotifications.unmuteConversations(listOf(unMute), object : CometChat.CallbackListener<String>() {
             override fun onSuccess(s: String?) {
                 Toast.makeText(requireContext(), "User unmuted", Toast.LENGTH_SHORT).show()
             }
@@ -236,7 +212,6 @@ class UserFragment : Fragment() {
             }
         })
 
-        fetchConversations()
         markAllConversationsAsDelivered()
     }
 
@@ -246,15 +221,12 @@ class UserFragment : Fragment() {
         val currentUser = CometChat.getLoggedInUser() ?: return
         if (message.receiverUid != currentUser.uid) return
 
-        // Find the sender in your userList
         val index = userList.indexOfFirst { it.uid == message.sender.uid }
 
         if (index != -1) {
-            Log.d("UserFragment", "Returned from chat with: $userId")
             userList[index].unreadMessageCount += 1
             usersAdapter.notifyItemChanged(index)
         } else {
-            // Optionally fetch conversation again if new user not in list
         }
     }
 
@@ -263,10 +235,10 @@ class UserFragment : Fragment() {
         val messageText = when (message) {
             is TextMessage -> message.text
             is MediaMessage -> when (message.type) {
-                CometChatConstants.MESSAGE_TYPE_IMAGE -> "📷 Image"
-                CometChatConstants.MESSAGE_TYPE_VIDEO -> "🎥 Video"
-                CometChatConstants.MESSAGE_TYPE_AUDIO -> "🎧 Audio"
-                CometChatConstants.MESSAGE_TYPE_FILE -> "📎 File"
+                CometChatConstants.MESSAGE_TYPE_IMAGE -> "Image"
+                CometChatConstants.MESSAGE_TYPE_VIDEO -> "Video"
+                CometChatConstants.MESSAGE_TYPE_AUDIO -> "Audio"
+                CometChatConstants.MESSAGE_TYPE_FILE -> "File"
                 else -> "Deleted File"
             }
             else -> "Unsupported"
@@ -275,7 +247,6 @@ class UserFragment : Fragment() {
         val index = userList.indexOfFirst { it.uid == senderId }
         if (index != -1) {
             userList[index].lastMessage = messageText
-           // userList[index].unreadMessageCount += 1 // or fetch again from conversation if needed
             usersAdapter.notifyItemChanged(index)
         }
     }
@@ -290,7 +261,7 @@ class UserFragment : Fragment() {
         val index = userList.indexOfFirst { it.uid == uid }
         if (index != -1) {
             userList[index] = userList[index].copy(status = newStatus)
-            _binding?.recyclerChatList?.adapter?.notifyItemChanged(index)
+            usersAdapter.notifyItemChanged(index)
         }
     }
 
@@ -306,15 +277,10 @@ class UserFragment : Fragment() {
                 conversations.forEach { conversation ->
                     val message = conversation.lastMessage
 
-                    // Skip if message is null or sent by self
                     if (message == null || message.sender?.uid == currentUser) return@forEach
 
-                    // Skip if already marked as delivered
                     if (message.deliveredAt != 0L) return@forEach
-
-                    // Mark as delivered
                     CometChat.markAsDelivered(message)
-                    Log.d("UserFragment", "Marked message from ${message.sender?.uid} in ${conversation.conversationType} as delivered")
                 }
             }
 
@@ -324,6 +290,14 @@ class UserFragment : Fragment() {
         })
     }
 
+    fun normalizeTimestamp(timestamp: Long): Long {
+        return if (timestamp in 1..9_999_999_999) {
+            timestamp * 1000
+        } else {
+            timestamp
+        }
+    }
+
     private fun fetchConversations() {
         val conversationList = mutableListOf<UserItem>()
         val conversationsRequest = ConversationsRequest.ConversationsRequestBuilder()
@@ -331,20 +305,21 @@ class UserFragment : Fragment() {
             .build()
         conversationsRequest.fetchNext(object : CometChat.CallbackListener<List<Conversation>>() {
             override fun onSuccess(list: List<Conversation>) {
-                Log.d("Conversations fetch", "Conversations received: ${list}")
                 for (conversation in list) {
                     val user = conversation.conversationWith as? User
                     val lastMessageObj = conversation.lastMessage
+                    val rawTimestamp = conversation.lastMessage?.sentAt ?: 0L
+                    val lastMessageTime = normalizeTimestamp(rawTimestamp)
                     val lastMessage = when (lastMessageObj) {
                         is TextMessage -> lastMessageObj.text
                         null -> "Deleted Message"
                         else -> lastMessageObj.type?.let {
                             when (it) {
-                                CometChatConstants.MESSAGE_TYPE_IMAGE -> "📷 Image"
-                                CometChatConstants.MESSAGE_TYPE_VIDEO -> "🎥 Video"
-                                CometChatConstants.MESSAGE_TYPE_AUDIO -> "🎧 Audio"
-                                CometChatConstants.MESSAGE_TYPE_FILE -> "📎 File"
-                                else -> "Unsupported message"
+                                CometChatConstants.MESSAGE_TYPE_IMAGE -> "Media Message (Image)"
+                                CometChatConstants.MESSAGE_TYPE_VIDEO -> "Media Message (Video)"
+                                CometChatConstants.MESSAGE_TYPE_AUDIO -> "Media Message (Audio)"
+                                CometChatConstants.MESSAGE_TYPE_FILE -> "Attachment"
+                                else -> "Deleted Message"
                             }
                         } ?: "Unsupported message"
                     }
@@ -355,6 +330,7 @@ class UserFragment : Fragment() {
                                 user.name,
                                 user.avatar ?: "",
                                 lastMessage,
+                                lastMessageTime,
                                 user.status,
                                 conversation.unreadMessageCount
                             )
@@ -364,7 +340,6 @@ class UserFragment : Fragment() {
                 userList.clear()
                 userList.addAll(conversationList)
                 usersAdapter.updateUserList(userList)
-                _binding?.recyclerChatList?.adapter?.notifyDataSetChanged()
                 _binding?.apply {
                     emptyStateText.visibility = if (userList.isEmpty()) View.VISIBLE else View.GONE
                     progressLoader.visibility = View.GONE

@@ -30,4 +30,11 @@
     <color name="gray_300">#B3B3B3</color>
     <color name="dark_bg">#121212</color>
     <color name="dark_surface_variant">#1E1E1E</color>
+
+    <!-- WhatsApp Color Palette -->
+    <color name="whatsapp_dark_green">#075E54</color>
+    <color name="whatsapp_teal">#128C7E</color>
+    <color name="whatsapp_green">#25D366</color>
+    <color name="nav_unselected_gray">#9E9E9E</color>
+    <color name="nav_unselected_gray_dark">#B0B0B0</color>
 </resources>

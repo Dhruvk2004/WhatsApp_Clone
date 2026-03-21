@@ -46,7 +46,6 @@ class AddActivity : AppCompatActivity() {
             userList = listOf(),
             listener = object : UsersAdapter.OnUserClickListener {
                 override fun onUserClicked(user: UserItem) {
-                    // Navigate to one-to-one chat (optional)
                     val intent = Intent(this@AddActivity, ChatActivity::class.java)
                     intent.putExtra(AppConstants.SENDER_UID, user.uid)
                     intent.putExtra(AppConstants.SENDER_NAME, user.name)
@@ -86,13 +85,16 @@ class AddActivity : AppCompatActivity() {
 
         usersRequest.fetchNext(object : CometChat.CallbackListener<List<User>>() {
             override fun onSuccess(users: List<User>) {
-                val userItems = users.map { user ->
+
+                val sorted_list = users.sortedBy { it.name?.lowercase() }
+                val userItems = sorted_list.map { user ->
                     UserItem(
                         uid = user.uid,
                         name = user.name ?: "",
                         avatar = user.avatar ?: "",
                         lastMessage = "",
                         status = user.status,
+                        lastMessageTime = 0L,
                         unreadMessageCount = 0
                     )
                 }

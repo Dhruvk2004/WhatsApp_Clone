@@ -41,10 +41,7 @@ class LoginActivity : AppCompatActivity() {
         findViewById<AppCompatButton>(R.id.login_btn).setOnClickListener {
             val UID: String = findViewById<TextInputEditText>(R.id.usernametext).text.toString().trim() // Replace with the UID of the user to login
             if (CometChat.getLoggedInUser() == null) {
-                CometChat.login(
-                    UID,
-                    AppConstants.AUTH_KEY,
-                    object : CometChat.CallbackListener<User>() {
+                CometChat.login(UID, AppConstants.AUTH_KEY, object : CometChat.CallbackListener<User>() {
                         override fun onSuccess(p0: User?) {
 
                         if (ContextCompat.checkSelfPermission(this@LoginActivity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -82,7 +79,7 @@ class LoginActivity : AppCompatActivity() {
                         }
 
                         override fun onError(p0: CometChatException?) {
-                            Log.d(TAG, "Login failed with exception: " + p0?.message)
+                            Log.d("Login_Error", "Login failed with exception: " + p0?.message)
                             Toast.makeText(this@LoginActivity,"Invalid User id",Toast.LENGTH_SHORT).show()
                         }
                     }

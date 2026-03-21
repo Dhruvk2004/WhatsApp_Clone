@@ -1,6 +1,5 @@
 package com.example.whatsapp_sdk_clone.adapters
 
-import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.*
 import android.graphics.Color
@@ -9,6 +8,7 @@ import android.net.Uri
 import android.util.Log
 import android.view.*
 import android.widget.*
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.request.RequestOptions
@@ -29,11 +29,11 @@ import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.*
 
-class GroupChatAdapter(private val context: Context,
-                  private val otheruserid: String,
-                  private var messageList: List<ChatItem>,
-                  private val listener: MessageActionListener
-) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+class GroupChatAdapter(
+    private val context: Context,
+    private val otheruserid: String,
+    private val listener: MessageActionListener
+) : ListAdapter<ChatItem, RecyclerView.ViewHolder>(ChatItemDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -46,7 +46,7 @@ class GroupChatAdapter(private val context: Context,
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val message = messageList[position]
+        val message = getItem(position)
 
         if (holder is SentMessageViewHolder) {
             holder.bind(message)
@@ -78,7 +78,27 @@ class GroupChatAdapter(private val context: Context,
         }
     }
 
-    @SuppressLint("MissingInflatedId")
+    override fun onBindViewHolder(
+        holder: RecyclerView.ViewHolder,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (payloads.isEmpty()) {
+            onBindViewHolder(holder, position)
+            return
+        }
+
+        val changes = payloads.filterIsInstance<Set<*>>()
+            .flatMap { it.filterIsInstance<String>() }
+            .toSet()
+        val message = getItem(position)
+
+        when (holder) {
+            is SentMessageViewHolder -> holder.bindPartial(message, changes)
+            is ReceivedMessageViewHolder -> holder.bindPartial(message, changes)
+        }
+    }
+
     private fun showMessageOptionsBottomSheet(message: ChatItem) {
         val isSentByUser = message.isSentByUser
         val bottomSheet = BottomSheetDialog(context)
@@ -236,7 +256,7 @@ class GroupChatAdapter(private val context: Context,
     }
 
     override fun getItemViewType(position: Int): Int {
-        val item = messageList[position]
+        val item = getItem(position)
         return when {
             item.messageType == AppConstants.GROUP_CALL || item.messageType == AppConstants.GROUP_VIDEO_CALL -> {
                 if (item.isSentByUser) VIEW_TYPE_SENT_CALL else VIEW_TYPE_RECEIVED_CALL
@@ -247,16 +267,12 @@ class GroupChatAdapter(private val context: Context,
         }
     }
 
-    override fun getItemCount(): Int = messageList.size
-
-    @SuppressLint("NotifyDataSetChanged")
     fun updateMessages(newMessages: List<ChatItem>) {
         Log.d("AdapterUpdate", "Adapter notified with ${newMessages.size} messages")
         newMessages.forEach {
             Log.d("AdapterUpdate", "Msg ID: ${it.messageId}, Reactions: ${it.reactions}")
         }
-        messageList = newMessages
-        notifyDataSetChanged()
+        submitList(newMessages.toList())
     }
 
     inner class SentMessageViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -422,8 +438,47 @@ class GroupChatAdapter(private val context: Context,
             } else {
                 statusIcon.visibility = View.GONE
             }
+        }
 
+        fun bindPartial(message: ChatItem, changes: Set<String>) {
+            if ("reactions" in changes) {
+                if (message.reactions.isNotEmpty()) {
+                    reactionContainer.visibility = View.VISIBLE
+                    reactionText.text = message.reactions.joinToString(" ")
+                    reactionText.setOnClickListener {
+                        val userReaction = message.reactions.firstOrNull()
+                        if (userReaction != null) {
+                            listener.onRemoveReaction(message.messageId, userReaction)
+                        }
+                    }
+                } else {
+                    reactionContainer.visibility = View.GONE
+                    reactionText.setOnClickListener(null)
+                }
+            }
 
+            if ("deliveryStatus" in changes) {
+                if (message.isSentByUser) {
+                    statusIcon.visibility = View.VISIBLE
+                    when (message.deliveryStatus) {
+                        "read" -> statusIcon.setImageResource(R.drawable.read_icon)
+                        "delivered" -> statusIcon.setImageResource(R.drawable.delivered_icon)
+                        else -> statusIcon.setImageResource(R.drawable.sent_icon)
+                    }
+                }
+            }
+
+            if ("edited" in changes) {
+                if (message.edited_at != null && message.edited_at != 0L) {
+                    edited_tag.visibility = View.VISIBLE
+                } else {
+                    edited_tag.visibility = View.GONE
+                }
+            }
+
+            if ("text" in changes) {
+                textMessage.text = message.text
+            }
         }
     }
 
@@ -596,8 +651,36 @@ class GroupChatAdapter(private val context: Context,
                 }
                 context.startActivity(intent)
             }
+        }
 
+        fun bindPartial(message: ChatItem, changes: Set<String>) {
+            if ("reactions" in changes) {
+                if (message.reactions.isNotEmpty()) {
+                    reactionContainer.visibility = View.VISIBLE
+                    reactionText.text = message.reactions.joinToString(" ")
+                    reactionText.setOnClickListener {
+                        val userReaction = message.reactions.firstOrNull()
+                        if (userReaction != null) {
+                            listener.onRemoveReaction(message.messageId, userReaction)
+                        }
+                    }
+                } else {
+                    reactionContainer.visibility = View.GONE
+                    reactionText.setOnClickListener(null)
+                }
+            }
 
+            if ("edited" in changes) {
+                if (message.edited_at != null && message.edited_at != 0L) {
+                    edited_tag.visibility = View.VISIBLE
+                } else {
+                    edited_tag.visibility = View.GONE
+                }
+            }
+
+            if ("text" in changes) {
+                textMessage.text = message.text
+            }
         }
     }
 

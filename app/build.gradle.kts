@@ -22,9 +22,19 @@ android {
         enable = true
     }
 
+    packaging {
+        jniLibs {
+            excludes += arrayOf(
+                "lib/armeabi-v7a/libvudroid.so",
+                "lib/x86/libvudroid.so",
+                "lib/arm64-v8a/libvudroid.so"
+            )
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

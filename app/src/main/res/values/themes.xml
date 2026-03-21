@@ -2,9 +2,12 @@
 
     <style name="Base.Theme.ChatApplication" parent="Theme.Material3.Light.NoActionBar">
 
-        <item name="colorPrimary">@color/primary_blue</item>
+        <item name="colorPrimary">@color/whatsapp_dark_green</item>
+        <item name="colorSecondary">@color/whatsapp_teal</item>
         <item name="colorOnPrimary">@color/white</item>
 
+        <!-- Background - pure white -->
+        <item name="android:colorBackground">@color/white</item>
 
         <item name="android:textColorHint">?attr/colorOnSurfaceVariant</item>
         <item name="android:textColor">@color/text_primary</item>
@@ -18,7 +21,7 @@
         <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
 
         <item name="android:colorControlNormal">@color/black</item>
-        <item name="android:colorControlActivated">@color/primary_blue</item>
+        <item name="android:colorControlActivated">@color/whatsapp_green</item>
 
         <!-- Default dialog background -->
         <item name="alertDialogTheme">@style/CustomAlertDialog</item>
@@ -28,7 +31,7 @@
         <item name="android:textStyle">bold</item>
         <item name="android:textSize">25dp</item>
         <item name="android:fontFamily">@font/abeezee</item>
-        <item name="android:textColor">@color/dark_green</item>
+        <item name="android:textColor">@color/whatsapp_dark_green</item>
     </style>
 
     <style name="CustomAlertDialog" parent="Theme.Material3.DayNight.Dialog.Alert">

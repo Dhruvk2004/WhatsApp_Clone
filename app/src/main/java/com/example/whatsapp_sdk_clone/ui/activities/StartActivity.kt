@@ -45,7 +45,7 @@ class StartActivity : AppCompatActivity() {
             insets
         }
 
-        checkAndRequestAllPermissions()
+       checkAndRequestAllPermissions()
 
         val appSettings = AppSettings.AppSettingsBuilder()
             .subscribePresenceForAllUsers()
@@ -58,7 +58,9 @@ class StartActivity : AppCompatActivity() {
             .setRegion(AppConstants.REGION)
             .build()
 
-        CometChat.init(this, AppConstants.APP_ID, appSettings, object : CometChat.CallbackListener<String>() {
+
+        CometChat.init(this,
+            AppConstants.APP_ID, appSettings, object : CometChat.CallbackListener<String>() {
             override fun onSuccess(p0: String?) {
                 Log.d("Initialization", "Initialization completed successfully")
             }

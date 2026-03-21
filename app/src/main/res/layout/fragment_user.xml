@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:background="@color/white">
+    android:background="?android:attr/colorBackground">
 
     <!-- RecyclerView for listing chats - now takes full screen -->
     <androidx.recyclerview.widget.RecyclerView
@@ -31,7 +31,7 @@
         android:visibility="gone"
         android:text="No Conversation available"
         android:textSize="22sp"
-        android:textColor="@color/black"/>
+        android:textColor="?attr/colorOnSurface"/>
 
     <!-- Extended FAB for "Start Chat" - positioned absolutely -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton

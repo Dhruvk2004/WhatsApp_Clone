@@ -76,8 +76,8 @@ class GroupChatActivity : AppCompatActivity(), MessageActionListener {
         binding.buttonSend.setOnClickListener { sendTextMessage() }
 
         binding.voiceCallButton.setOnClickListener {
-            val sessionId = UUID.randomUUID().toString() // or your own session generator
-            val callType = "audio" // or "video" based on button
+            val sessionId = UUID.randomUUID().toString()
+            val callType = "audio"
 
             chatViewModel.sendCustomMessage(
                 receiverId = guid,
@@ -161,7 +161,7 @@ class GroupChatActivity : AppCompatActivity(), MessageActionListener {
     }
 
     private fun setupRecyclerView() {
-        chatAdapter = GroupChatAdapter(this, guid, mutableListOf(), this)
+        chatAdapter = GroupChatAdapter(this, guid, this)
         binding.recyclerChatMessages.apply {
             adapter = chatAdapter
             layoutManager = LinearLayoutManager(this@GroupChatActivity).apply {
@@ -172,19 +172,37 @@ class GroupChatActivity : AppCompatActivity(), MessageActionListener {
 
     private fun observeMessages() {
         chatViewModel.messageList.observe(this) { messages ->
-            val isAtBottom = !binding.recyclerChatMessages.canScrollVertically(1)
-            if (messages != null) {
-                messageList = messages
-            }
-            if (messages != null) {
-                chatAdapter.updateMessages(messages)
-            }
+            if (messages == null) return@observe
 
-            if (messages != null) {
-                if (isAtBottom && messages.isNotEmpty()) {
-                    binding.recyclerChatMessages.post {
-                        binding.recyclerChatMessages.smoothScrollToPosition(messages.size - 1)
+            val layoutManager = binding.recyclerChatMessages.layoutManager as LinearLayoutManager
+            val wasAtBottom = !binding.recyclerChatMessages.canScrollVertically(1)
+            val firstVisiblePosition = layoutManager.findFirstVisibleItemPosition()
+            val firstVisibleView = layoutManager.findViewByPosition(firstVisiblePosition)
+            val offset = firstVisibleView?.top ?: 0
+
+            val previousSize = chatAdapter.itemCount
+            messageList = messages
+            chatAdapter.updateMessages(messages)
+
+            binding.recyclerChatMessages.post {
+                when {
+                    // First load - scroll to very bottom with offset
+                    previousSize == 0 && messages.isNotEmpty() -> {
+                        layoutManager.scrollToPositionWithOffset(messages.size - 1, 0)
                     }
+                    // User at bottom + new messages - smooth scroll to bottom
+                    wasAtBottom && messages.size > previousSize -> {
+                        layoutManager.scrollToPositionWithOffset(messages.size - 1, 0)
+                    }
+                    // Pagination (older messages prepended) - maintain position
+                    messages.size > previousSize && firstVisiblePosition >= 0 && !wasAtBottom -> {
+                        val newItemsCount = messages.size - previousSize
+                        layoutManager.scrollToPositionWithOffset(
+                            firstVisiblePosition + newItemsCount,
+                            offset
+                        )
+                    }
+                    // Edit/delete/reaction - no scroll change needed
                 }
             }
         }

@@ -5,6 +5,7 @@ data class UserItem(
     val name: String?,
     val avatar: String?,
     var lastMessage: String?,
+    var lastMessageTime: Long,
     val status: String?,
     var unreadMessageCount: Int
 )

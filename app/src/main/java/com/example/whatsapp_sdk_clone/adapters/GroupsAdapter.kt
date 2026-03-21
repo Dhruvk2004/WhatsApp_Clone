@@ -33,10 +33,12 @@ class GroupsAdapter(
             }
 
             if (group.joined) {
+                binding.lastMessageTime.visibility = View.GONE
                 binding.textLastMessage.visibility = View.VISIBLE
                 binding.textLastMessage.text = group.lastMessage
                 binding.unreadMsgCount.visibility = View.GONE
             } else {
+                binding.lastMessageTime.visibility = View.GONE
                 binding.textLastMessage.visibility = View.GONE
                 binding.unreadMsgCount.visibility = View.VISIBLE
                 binding.unreadMsgCount.text = "Join"

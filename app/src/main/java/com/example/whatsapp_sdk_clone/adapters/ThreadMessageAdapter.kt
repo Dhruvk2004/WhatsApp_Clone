@@ -2,15 +2,15 @@ package com.example.whatsapp_sdk_clone.adapters
 
 import android.view.*
 import android.widget.TextView
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.cometchat.chat.models.BaseMessage
 import com.example.whatsapp_sdk_clone.R
 import com.cometchat.chat.models.TextMessage
 
 class ThreadMessageAdapter(
-    private val messages: MutableList<BaseMessage>,
     private val currentUserId: String
-) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+) : ListAdapter<BaseMessage, RecyclerView.ViewHolder>(ThreadMessageDiffCallback()) {
 
     companion object {
         private const val VIEW_TYPE_SENT = 1
@@ -18,7 +18,7 @@ class ThreadMessageAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-        val message = messages[position]
+        val message = getItem(position)
         return if (message.sender.uid == currentUserId) VIEW_TYPE_SENT else VIEW_TYPE_RECEIVED
     }
 
@@ -31,7 +31,7 @@ class ThreadMessageAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        val message = messages[position]
+        val message = getItem(position)
         if (message is TextMessage) {
             when (holder) {
                 is SentViewHolder -> holder.bind(message)
@@ -40,17 +40,14 @@ class ThreadMessageAdapter(
         }
     }
 
-    override fun getItemCount(): Int = messages.size
-
     fun addMessage(message: BaseMessage) {
-        messages.add(message)
-        notifyItemInserted(messages.size - 1)
+        val newList = currentList.toMutableList()
+        newList.add(message)
+        submitList(newList)
     }
 
-    fun setMessages(newMessages: MutableList<BaseMessage>) {
-        messages.clear()
-        messages.addAll(newMessages)
-        notifyDataSetChanged()
+    fun setMessages(newMessages: List<BaseMessage>) {
+        submitList(newMessages.toList())
     }
 
     inner class SentViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -67,4 +64,3 @@ class ThreadMessageAdapter(
         }
     }
 }
-

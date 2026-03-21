@@ -19,6 +19,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.cometchat.calls.core.CallSettings
+import com.cometchat.calls.core.CometChatCalls
 import com.cometchat.chat.constants.CometChatConstants
 import com.cometchat.chat.core.BlockedUsersRequest.BlockedUsersRequestBuilder
 import com.cometchat.chat.core.*
@@ -305,6 +307,8 @@ class ChatActivity : AppCompatActivity(), MessageActionListener {
             if (isVideoCall) CometChatConstants.CALL_TYPE_VIDEO else CometChatConstants.CALL_TYPE_AUDIO
         )
 
+
+
         CometChat.initiateCall(call, object : CometChat.CallbackListener<Call>() {
             override fun onSuccess(initCall: Call) {
                 Log.d("Call Initiated", "Call initiated successfully: ${initCall.sessionId}")
@@ -404,7 +408,7 @@ class ChatActivity : AppCompatActivity(), MessageActionListener {
     }
 
     private fun setupRecyclerView() {
-        chatAdapter = ChatAdapter(this, uid, mutableListOf(), this)
+        chatAdapter = ChatAdapter(this, uid, this)
         binding.recyclerChatMessages.apply {
             adapter = chatAdapter
             layoutManager = LinearLayoutManager(this@ChatActivity).apply {
@@ -462,20 +466,37 @@ class ChatActivity : AppCompatActivity(), MessageActionListener {
 
     private fun observeMessages() {
         chatViewModel.messageList.observe(this) { messages ->
-            val isAtBottom = !binding.recyclerChatMessages.canScrollVertically(1)
+            if (messages == null) return@observe
 
-            if (messages != null) {
-                messageList = messages
-            }
-            if (messages != null) {
-                chatAdapter.updateMessages(messages)
-            }
+            val layoutManager = binding.recyclerChatMessages.layoutManager as LinearLayoutManager
+            val wasAtBottom = !binding.recyclerChatMessages.canScrollVertically(1)
+            val firstVisiblePosition = layoutManager.findFirstVisibleItemPosition()
+            val firstVisibleView = layoutManager.findViewByPosition(firstVisiblePosition)
+            val offset = firstVisibleView?.top ?: 0
 
-            if (messages != null) {
-                if (isAtBottom && messages.isNotEmpty()) {
-                    binding.recyclerChatMessages.post {
-                        binding.recyclerChatMessages.smoothScrollToPosition(messages.size - 1)
+            val previousSize = chatAdapter.itemCount
+            messageList = messages
+            chatAdapter.updateMessages(messages)
+
+            binding.recyclerChatMessages.post {
+                when {
+                    // First load - scroll to very bottom with offset
+                    previousSize == 0 && messages.isNotEmpty() -> {
+                        layoutManager.scrollToPositionWithOffset(messages.size - 1, 0)
                     }
+                    // User at bottom + new messages - smooth scroll to bottom
+                    wasAtBottom && messages.size > previousSize -> {
+                        layoutManager.scrollToPositionWithOffset(messages.size - 1, 0)
+                    }
+                    // Pagination (older messages prepended) - maintain position
+                    messages.size > previousSize && firstVisiblePosition >= 0 && !wasAtBottom -> {
+                        val newItemsCount = messages.size - previousSize
+                        layoutManager.scrollToPositionWithOffset(
+                            firstVisiblePosition + newItemsCount,
+                            offset
+                        )
+                    }
+                    // Edit/delete/reaction - no scroll change needed
                 }
             }
         }

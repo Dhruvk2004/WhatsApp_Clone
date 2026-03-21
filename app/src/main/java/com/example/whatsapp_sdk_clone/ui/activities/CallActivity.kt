@@ -106,6 +106,7 @@ class CallActivity : AppCompatActivity() {
 
         val videoSettings = MainVideoContainerSetting()
 
+        videoSettings.setVideoStreamProp(CometChatCallsConstants.ASPECT_RATIO_CONTAIN)
         videoSettings.setMainVideoAspectRatio(CometChatCallsConstants.ASPECT_RATIO_COVER)
         videoSettings.setFullScreenButtonParams(CometChatCallsConstants.POSITION_BOTTOM_LEFT, false)
         videoSettings.setNameLabelParams(CometChatCallsConstants.POSITION_BOTTOM_RIGHT, false, "#333333")
@@ -259,8 +260,8 @@ class CallActivity : AppCompatActivity() {
             .setIsAudioOnly(!isVideoCall)
             .showRecordingButton(true)
             .setEventListener(object: CometChatCallsEventsListener{
-                override fun onCallEnded() {
 
+                override fun onCallEnded() {
                 }
 
                 override fun onCallEndButtonPressed() {

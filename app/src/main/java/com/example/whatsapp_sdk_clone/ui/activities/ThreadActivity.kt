@@ -66,14 +66,21 @@ class ThreadActivity : AppCompatActivity() {
         backIcon.setOnClickListener { finish() }
         inflateOriginalMessage(intent.getStringExtra(AppConstants.MESSAGE_TYPE) ?: CometChatConstants.MESSAGE_TYPE_TEXT)
 
-        adapter = ThreadMessageAdapter(mutableListOf(), currentUserId)
+        adapter = ThreadMessageAdapter(currentUserId)
         recyclerView.layoutManager = LinearLayoutManager(this)
         recyclerView.adapter = adapter
 
         // Observe messages
         threadViewModel.threadMessages.observe(this) { messages ->
-            adapter.setMessages(messages.toMutableList())
-            recyclerView.scrollToPosition(messages.size - 1)
+            val previousSize = adapter.itemCount
+            adapter.setMessages(messages)
+            
+            // Scroll to bottom on first load or when new message is added
+            if (messages.isNotEmpty()) {
+                recyclerView.post {
+                    recyclerView.scrollToPosition(messages.size - 1)
+                }
+            }
         }
 
         sendButton.setOnClickListener { sendThreadReply() }

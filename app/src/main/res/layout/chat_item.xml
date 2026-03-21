@@ -2,6 +2,7 @@
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="72dp"
     android:padding="8dp">
@@ -22,13 +23,12 @@
         android:contentDescription="User avatar" />
 
     <!-- Online Badge -->
-
     <ImageView
         android:id="@+id/online_badge_icon"
         android:layout_width="18dp"
         android:layout_height="18dp"
-        android:layout_marginStart="25dp"
-        android:layout_marginTop="25dp"
+        android:layout_marginStart="27dp"
+        android:layout_marginTop="27dp"
         android:clipToOutline="true"
         android:visibility="gone"
         android:contentDescription="User avatar"
@@ -46,7 +46,7 @@
         android:layout_marginStart="12dp"
         android:maxLines="1"
         android:text="Username"
-        android:textColor="@color/black"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="18sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@id/image_avatar"
@@ -62,7 +62,7 @@
         android:layout_marginTop="4dp"
         android:maxLines="1"
         android:text="Last Message"
-        android:textColor="@color/black"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="13sp"
         app:layout_constraintStart_toEndOf="@id/image_avatar"
         app:layout_constraintTop_toBottomOf="@id/text_username" />
@@ -85,5 +85,20 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.0" />
+
+    <TextView
+        android:id="@+id/last_message_time"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="150dp"
+        android:layout_marginBottom="10dp"
+        android:maxLines="1"
+        android:text="Message time"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="13sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        tools:layout_editor_absoluteY="27dp" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

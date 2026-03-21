@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:background="@color/white"
+    android:background="?android:attr/colorBackground"
     android:layout_height="match_parent"
     tools:context=".ui.fragments.CallFragment">
 
@@ -31,6 +31,6 @@
         android:visibility="gone"
         android:text="No Call Logs available"
         android:textSize="22sp"
-        android:textColor="@color/black"/>
+        android:textColor="?attr/colorOnSurface"/>
 
 </FrameLayout>

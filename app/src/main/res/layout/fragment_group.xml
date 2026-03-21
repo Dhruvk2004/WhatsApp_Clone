@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white">
+    android:background="?android:attr/colorBackground">
 
     <!-- Top Header with Title -->
     <androidx.cardview.widget.CardView
@@ -13,7 +13,7 @@
         android:layout_alignParentTop="true"
         app:cardElevation="4dp"
         app:cardCornerRadius="0dp"
-        app:cardBackgroundColor="@color/white">
+        app:cardBackgroundColor="?attr/colorSurface">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -29,7 +29,7 @@
                 android:layout_marginEnd="16dp"
                 app:cardCornerRadius="24dp"
                 app:cardElevation="2dp"
-                app:cardBackgroundColor="#E8F5E8">
+                app:cardBackgroundColor="@color/std_green">
 
                 <ImageView
                     android:layout_width="24dp"
@@ -53,7 +53,7 @@
                     android:text="Groups"
                     android:textSize="24sp"
                     android:textStyle="bold"
-                    android:textColor="@color/black"
+                    android:textColor="?attr/colorOnSurface"
                     android:fontFamily="@font/abeezee"
                     android:letterSpacing="0.01" />
 
@@ -63,7 +63,7 @@
                     android:layout_marginTop="2dp"
                     android:text="Connect with your communities"
                     android:textSize="14sp"
-                    android:textColor="#666666"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:fontFamily="@font/abeezee" />
 
             </LinearLayout>
@@ -127,7 +127,7 @@
             android:text="No Groups Available"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="#666666"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_marginBottom="8dp" />
 
         <TextView
@@ -137,7 +137,7 @@
             android:gravity="center"
             android:text="Create your first group to get started"
             android:textSize="14sp"
-            android:textColor="#999999" />
+            android:textColor="?attr/colorOnSurfaceVariant" />
 
     </LinearLayout>
 

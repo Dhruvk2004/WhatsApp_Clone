@@ -335,6 +335,7 @@ class GroupInfoActivity : AppCompatActivity() {
     private fun fetchGroupMembers(guid: String) {
         val request = GroupMembersRequest.GroupMembersRequestBuilder(guid)
             .setLimit(100)
+
             .build()
 
         request.fetchNext(object : CometChat.CallbackListener<List<GroupMember>>() {
@@ -342,12 +343,11 @@ class GroupInfoActivity : AppCompatActivity() {
                 alreadyGroupMemberUids.clear()
                 alreadyGroupMemberUids.addAll(members.map { it.uid })
 
-                Log.d("Group Members", "$members")
+                val sorted_list = members.sortedBy { it.name.lowercase() }
 
                 binding.tvMemberCount.text = "${members.size} Members"
 
-                Log.d("Group Members fetched", members.toString())
-                val updatedList = members.map {
+                val updatedList = sorted_list.map {
                     GroupMemberItem(
                         uid = it.uid,
                         name = it.name ?: it.uid,
